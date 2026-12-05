@@ -1,0 +1,5 @@
+fb_session.json
+fb_session.b64.txt
+__pycache__/
+.venv/
+send-result.png

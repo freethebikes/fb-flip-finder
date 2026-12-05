@@ -1,0 +1,149 @@
+# ---------------------------------------------------------------------------
+# Marketplace flip finder config
+# ---------------------------------------------------------------------------
+# Location: open facebook.com/marketplace in a browser, set your location +
+# radius, then copy the part after /marketplace/ in the URL. It's either a
+# city slug ("ventura") or a long numeric id ("108186795873781").
+location: ventura
+radius_km: 65              # ~40 miles
+days_since_listed: 1       # only fresh listings (1, 7, 30)
+max_scrolls: 3             # scrolls per search page (more = more listings, slower)
+detail_fetch_limit: 25     # open this many top candidates per run to read descriptions
+min_score_in_report: 35    # hide anything scoring below this
+keep_days: 21              # forget listings older than this
+
+# For the report's "Send" button. Auto-detected when the report is served from
+# GitHub Pages (you.github.io/repo); otherwise set to "your-user/your-repo".
+github_repo: "freethebikes/fb-flip-finder"
+github_branch: main
+
+# Optional: Claude rates the top candidates (resale value, fix difficulty, profit).
+# Only runs if ANTHROPIC_API_KEY is set as a secret.
+llm:
+  model: claude-haiku-5-5
+  max_per_run: 20
+  about_me: >
+    Handy freelance developer in Ventura, CA. Comfortable with mechanical repair
+    (cars, small engines, vans), electronics, woodworking and instrument repair.
+    Has a driveway and tools, can tow/haul with a Sprinter van.
+
+# ---------------------------------------------------------------------------
+# Searches. Each becomes one Marketplace search URL.
+#   query / max_price / min_price, or path: free (free stuff category),
+#   or url: paste any Marketplace URL you like.
+# ---------------------------------------------------------------------------
+searches:
+  - {name: "Free stuff", path: free}
+  - {query: "ran when parked"}
+  - {query: "needs work"}
+  - {query: "needs tlc"}
+  - {query: "for parts or repair"}
+  - {query: "won't start"}
+  - {query: "project", max_price: 1500}
+  - {query: "broken", max_price: 200}
+  - {query: "estate sale", max_price: 300}
+  - {query: "must go", max_price: 300}
+  # targeted high-value stuff, cheap
+  - {query: "upright bass", max_price: 900}
+  - {query: "cello", max_price: 400}
+  - {query: "tube amp", max_price: 300}
+  - {query: "synthesizer", max_price: 300}
+  - {query: "motorcycle", max_price: 1200}
+  - {query: "outboard motor", max_price: 500}
+  - {query: "welder", max_price: 250}
+  - {query: "generator", max_price: 250}
+  - {query: "espresso machine", max_price: 150}
+  - {query: "ebike", max_price: 300}
+
+# ---------------------------------------------------------------------------
+# Scoring knowledge. Edit freely; keywords match whole words in the TITLE.
+# value = rough resale value when working/fixed (USD).
+# ---------------------------------------------------------------------------
+value_items:
+  - {name: upright bass, value: 2500, match: ["upright bass", "double bass", "contrabass", "string bass"]}
+  - {name: cello, value: 1200, match: ["cello"]}
+  - {name: violin/viola, value: 400, match: ["violin", "viola", "fiddle"]}
+  - {name: name-brand guitar, value: 900, match: ["fender", "gibson", "martin", "taylor", "gretsch", "rickenbacker", "guild"]}
+  - {name: guitar, value: 250, match: ["guitar", "bass guitar"]}
+  - {name: tube amp, value: 1000, match: ["tube amp", "marshall", "mesa boogie", "vox", "fender twin", "deluxe reverb", "hiwatt", "orange amp"]}
+  - {name: keys/synth, value: 1200, match: ["synthesizer", "synth", "moog", "juno", "prophet", "rhodes", "wurlitzer", "hammond", "leslie"]}
+  - {name: hi-fi, value: 700, match: ["mcintosh", "marantz", "sansui", "pioneer sx", "technics", "klipsch", "reel to reel", "tube amplifier"]}
+  - {name: motorcycle/scooter, value: 2500, match: ["motorcycle", "dirt bike", "vespa", "scooter", "honda cb", "sportster", "harley", "ktm", "ducati", "triumph"]}
+  - {name: camper/trailer, value: 6000, match: ["airstream", "camper", "travel trailer", "teardrop", "westfalia", "vanagon", "vw bus", "sprinter", "truck camper", "motorhome", "rv"]}
+  - {name: boat/outboard, value: 1500, match: ["outboard", "boat", "sailboat", "jon boat", "skiff", "jet ski", "waverunner"]}
+  - {name: desirable 4x4, value: 9000, match: ["land cruiser", "4runner", "tacoma", "bronco", "wrangler", "cj7", "scout", "defender", "toyota pickup", "hilux"]}
+  - {name: fun car, value: 7000, match: ["miata", "porsche", "e30", "e36", "volvo 240", "mustang", "corvette", "jeep", "mini cooper", "s2000", "mr2"]}
+  - {name: shop tools, value: 600, match: ["welder", "lincoln", "miller", "hobart", "table saw", "sawstop", "lathe", "milling machine", "bandsaw", "air compressor", "festool", "snap-on", "snap on"]}
+  - {name: generator, value: 600, match: ["generator", "honda eu2000", "eu2200", "inverter generator"]}
+  - {name: yard power equipment, value: 700, match: ["riding mower", "lawn tractor", "zero turn", "log splitter", "tiller", "pressure washer", "chainsaw", "stihl", "husqvarna"]}
+  - {name: e-bike / bike, value: 700, match: ["ebike", "e-bike", "electric bike", "road bike", "mountain bike", "specialized", "trek", "santa cruz", "surly"]}
+  - {name: espresso/kitchen, value: 500, match: ["espresso machine", "la marzocco", "rancilio", "gaggia", "breville", "vitamix", "kitchenaid mixer"]}
+  - {name: design furniture, value: 800, match: ["herman miller", "aeron", "eames", "knoll", "mid century", "mcm", "teak"]}
+  - {name: computer/gpu, value: 500, match: ["rtx", "gpu", "macbook", "mac mini", "mac studio", "gaming pc", "workstation", "ipad pro"]}
+  - {name: surf/water, value: 300, match: ["surfboard", "kayak", "paddleboard", "sup", "wetsuit"]}
+  - {name: golf cart, value: 3000, match: ["golf cart", "club car", "ezgo", "e-z-go"]}
+  - {name: solar, value: 400, match: ["solar panel", "solar panels", "inverter", "lifepo4", "victron"]}
+
+# Titles that start with a year (e.g. "1987 Toyota ...") are treated as vehicles.
+vehicle_year_value: 3500
+
+# Phrases that suggest a cheap/easy fix (title OR description). pts = how good a sign.
+fix_signals:
+  - {kw: "ran when parked", pts: 15}
+  - {kw: "ran when last parked", pts: 15}
+  - {kw: "needs battery", pts: 15}
+  - {kw: "dead battery", pts: 12}
+  - {kw: "easy fix", pts: 15}
+  - {kw: "simple fix", pts: 15}
+  - {kw: "just needs", pts: 12}
+  - {kw: "needs carb", pts: 12}
+  - {kw: "carb cleaned", pts: 10}
+  - {kw: "needs a carb", pts: 12}
+  - {kw: "needs strings", pts: 12}
+  - {kw: "snapped neck", pts: 10}
+  - {kw: "broken neck", pts: 10}
+  - {kw: "neck repair", pts: 10}
+  - {kw: "headstock", pts: 8}
+  - {kw: "cracked", pts: 5}
+  - {kw: "flat tire", pts: 10}
+  - {kw: "flat tires", pts: 10}
+  - {kw: "been sitting", pts: 10}
+  - {kw: "sat for", pts: 8}
+  - {kw: "barn find", pts: 10}
+  - {kw: "needs tlc", pts: 8}
+  - {kw: "cosmetic", pts: 8}
+  - {kw: "needs work", pts: 6}
+  - {kw: "project", pts: 6}
+  - {kw: "won't start", pts: 6}
+  - {kw: "doesn't start", pts: 6}
+  - {kw: "not running", pts: 5}
+  - {kw: "untested", pts: 5}
+  - {kw: "as is", pts: 4}
+  - {kw: "for parts or repair", pts: 4}
+  - {kw: "estate", pts: 4}
+  - {kw: "moving", pts: 4}
+  - {kw: "must go", pts: 5}
+  - {kw: "free", pts: 3}
+
+# Signs it's a bad flip or not a real listing. pts are subtracted.
+red_flags:
+  - {kw: "no title", pts: 25}
+  - {kw: "lost title", pts: 20}
+  - {kw: "bill of sale only", pts: 20}
+  - {kw: "salvage title", pts: 10}
+  - {kw: "seized", pts: 20}
+  - {kw: "blown engine", pts: 20}
+  - {kw: "thrown rod", pts: 25}
+  - {kw: "cracked block", pts: 25}
+  - {kw: "frame damage", pts: 20}
+  - {kw: "flood", pts: 15}
+  - {kw: "water damage", pts: 12}
+  - {kw: "iso", pts: 60}
+  - {kw: "wanted", pts: 60}
+  - {kw: "looking for", pts: 60}
+  - {kw: "wtb", pts: 60}
+  - {kw: "for rent", pts: 40}
+  - {kw: "trade only", pts: 20}
+  - {kw: "shipping only", pts: 20}
+  - {kw: "zelle", pts: 15}
+  - {kw: "deposit", pts: 10}

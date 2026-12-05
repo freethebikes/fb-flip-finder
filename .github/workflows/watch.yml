@@ -1,0 +1,54 @@
+name: marketplace-flip-finder
+
+on:
+  schedule:
+    - cron: "23 14,17,20,23,2 * * *"   # 6am, 9am, 12pm, 3pm, 6pm Pacific (cron is UTC)
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: flip-finder
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install
+        run: |
+          pip install -r requirements.txt
+          python -m playwright install --with-deps chromium
+
+      - name: Crawl + score + report
+        env:
+          FB_STORAGE_STATE_B64: ${{ secrets.FB_STORAGE_STATE_B64 }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          FBM_PROXY: ${{ secrets.FBM_PROXY }}
+        run: python -m fbm_watch
+
+      - name: Upload report
+        uses: actions/upload-artifact@v4
+        with:
+          name: flip-report
+          path: docs/index.html
+          retention-days: 7
+
+      - name: Commit state + report
+        run: |
+          git config user.name "flip-finder-bot"
+          git config user.email "flip-finder-bot@users.noreply.github.com"
+          git add data/listings.json docs/index.html
+          git diff --cached --quiet && exit 0
+          git commit -m "Flip report $(date -u +%FT%H:%MZ)"
+          for i in 1 2 3; do git pull --rebase && git push && exit 0; sleep 5; done
+          exit 1

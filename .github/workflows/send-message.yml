@@ -1,0 +1,64 @@
+name: send-message
+
+on:
+  workflow_dispatch:
+    inputs:
+      listing_id:
+        description: Marketplace listing id
+        required: true
+      message:
+        description: Message to send
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: send-message
+  cancel-in-progress: false
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install
+        run: |
+          pip install -r requirements.txt
+          python -m playwright install --with-deps chromium
+
+      - name: Send
+        env:
+          LISTING_ID: ${{ inputs.listing_id }}   # passed via env, never interpolated into shell
+          MESSAGE: ${{ inputs.message }}
+          FB_STORAGE_STATE_B64: ${{ secrets.FB_STORAGE_STATE_B64 }}
+          FBM_PROXY: ${{ secrets.FBM_PROXY }}
+        run: python -m fbm_watch.send
+
+      - name: Screenshot
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: send-result
+          path: send-result.png
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Record sent message
+        run: |
+          git config user.name "flip-finder-bot"
+          git config user.email "flip-finder-bot@users.noreply.github.com"
+          git add data/sent.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Messaged seller of ${LISTING_ID}"
+          for i in 1 2 3; do git pull --rebase && git push && exit 0; sleep 5; done
+          exit 1
+        env:
+          LISTING_ID: ${{ inputs.listing_id }}
